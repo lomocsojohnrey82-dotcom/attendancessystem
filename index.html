@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Attendance System dashboard for students and teachers.">
+  <title>Attendance System | School Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="Attendance System home">
+        <span class="brand-mark">A</span>
+        <span><strong>Attendly</strong><small>ATTENDANCE SYSTEM</small></span>
+      </a>
+      <div class="side-label">WORKSPACE</div>
+      <nav class="nav">
+        <button class="nav-link active" data-view="overview"><span>▦</span> Overview</button>
+        <button class="nav-link teacher-only" data-view="records"><span>☷</span> Attendance records</button>
+        <button class="nav-link" data-view="analytics"><span>◫</span> Analytics</button>
+        <button class="nav-link" data-view="calendar"><span>▣</span> Calendar & holidays</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="help-card">
+          <span class="help-icon">✦</span>
+          <strong>Stay on track</strong>
+          <p>Keep attendance records accurate and up to date.</p>
+        </div>
+        <div class="profile-mini">
+          <div class="avatar">JS</div>
+          <div><strong id="sidebarName">Jamie Santos</strong><small id="sidebarRole">Teacher account</small></div>
+          <span class="online-dot"></span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="mobile-menu" id="menuToggle" aria-label="Toggle menu">☰</button>
+        <div class="crumb">Workspace <span>/</span> <strong id="pageCrumb">Overview</strong></div>
+        <div class="top-actions">
+          <span class="today-pill" id="todayLabel">Today</span>
+          <label class="role-switch"><span>View as</span>
+            <select id="roleSelect" aria-label="Choose user role">
+              <option value="teacher">Teacher</option>
+              <option value="student">Student</option>
+            </select>
+          </label>
+          <div class="avatar top-avatar" id="topAvatar">JS</div>
+        </div>
+      </header>
+
+      <section class="page active" id="view-overview">
+        <div class="welcome-row">
+          <div>
+            <div class="eyebrow">SCHOOL MANAGEMENT</div>
+            <h1 id="welcomeTitle">Good day, Jamie <span>✦</span></h1>
+            <p class="muted" id="welcomeSubtitle">Here’s what’s happening with attendance today.</p>
+          </div>
+          <button class="primary-btn teacher-only" id="quickAddBtn">＋ Record attendance</button>
+        </div>
+
+        <div class="notice-row">
+          <div class="notice-icon">☀</div>
+          <div class="notice-copy"><strong id="weatherHeadline">Checking local weather…</strong><span id="weatherDescription">Davao City weather from Open-Meteo</span></div>
+          <div class="notice-divider"></div>
+          <div class="notice-copy holiday-copy"><strong id="holidayHeadline">Checking holidays…</strong><span id="holidayDescription">Philippine public holiday calendar</span></div>
+          <button class="text-btn" data-goto="calendar">View calendar ↗</button>
+        </div>
+
+        <div class="stats-grid" id="teacherStats">
+          <article class="stat-card"><div class="stat-top"><span>Students enrolled</span><span class="stat-icon violet">♙</span></div><div class="stat-value" id="totalStudents">0</div><div class="stat-foot">In your class list</div></article>
+          <article class="stat-card"><div class="stat-top"><span>Present today</span><span class="stat-icon green">✓</span></div><div class="stat-value" id="presentToday">0</div><div class="stat-foot"><span class="positive" id="presentRate">0%</span> of enrolled students</div></article>
+          <article class="stat-card"><div class="stat-top"><span>Absent today</span><span class="stat-icon red">⌁</span></div><div class="stat-value" id="absentToday">0</div><div class="stat-foot">Needs follow-up</div></article>
+          <article class="stat-card"><div class="stat-top"><span>Late today</span><span class="stat-icon amber">◷</span></div><div class="stat-value" id="lateToday">0</div><div class="stat-foot">Arrived after class started</div></article>
+        </div>
+
+        <div class="stats-grid student-stats" id="studentStats" hidden>
+          <article class="stat-card"><div class="stat-top"><span>My attendance rate</span><span class="stat-icon violet">％</span></div><div class="stat-value" id="myRate">0%</div><div class="stat-foot">Based on recorded school days</div></article>
+          <article class="stat-card"><div class="stat-top"><span>Days present</span><span class="stat-icon green">✓</span></div><div class="stat-value" id="myPresent">0</div><div class="stat-foot">Attendance marked present</div></article>
+          <article class="stat-card"><div class="stat-top"><span>Days absent</span><span class="stat-icon red">⌁</span></div><div class="stat-value" id="myAbsent">0</div><div class="stat-foot">Attendance marked absent</div></article>
+          <article class="stat-card"><div class="stat-top"><span>Days late</span><span class="stat-icon amber">◷</span></div><div class="stat-value" id="myLate">0</div><div class="stat-foot">Attendance marked late</div></article>
+        </div>
+
+        <div class="content-grid">
+          <article class="panel chart-panel">
+            <div class="panel-heading"><div><h2>Attendance overview</h2><p>Present, absent and late records</p></div><span class="chart-tag">TODAY</span></div>
+            <div class="chart-wrap doughnut-wrap"><canvas id="statusChart" aria-label="Attendance status doughnut chart"></canvas></div>
+            <div class="chart-legend" id="statusLegend"></div>
+          </article>
+          <article class="panel chart-panel">
+            <div class="panel-heading"><div><h2>Weekly attendance</h2><p>Attendance activity over the last 7 days</p></div><span class="chart-tag">7 DAYS</span></div>
+            <div class="chart-wrap"><canvas id="weeklyChart" aria-label="Weekly attendance line chart"></canvas></div>
+          </article>
+        </div>
+        <article class="panel table-panel">
+          <div class="panel-heading"><div><h2 id="recentTitle">Recent attendance</h2><p id="recentSubtitle">Latest updates from your class</p></div><button class="text-btn" data-goto="records">View all →</button></div>
+          <div class="table-scroll"><table><thead><tr><th>STUDENT</th><th>DATE</th><th>CLASS</th><th>STATUS</th></tr></thead><tbody id="recentRows"></tbody></table></div>
+        </article>
+      </section>
+
+      <section class="page" id="view-records">
+        <div class="page-heading"><div><div class="eyebrow">CLASS MANAGEMENT</div><h1>Attendance records</h1><p class="muted">Add, update and review student attendance.</p></div><button class="primary-btn" id="addRecordBtn">＋ Add record</button></div>
+        <article class="panel">
+          <div class="filters"><input id="searchInput" type="search" placeholder="Search student name…" aria-label="Search student"><input id="dateFilter" type="date" aria-label="Filter by date"><select id="statusFilter"><option value="all">All statuses</option><option>Present</option><option>Absent</option><option>Late</option></select><button class="outline-btn" id="clearFilters">Clear filters</button></div>
+          <div class="table-scroll"><table><thead><tr><th>STUDENT</th><th>DATE</th><th>CLASS</th><th>STATUS</th><th>NOTE</th><th>ACTION</th></tr></thead><tbody id="recordsRows"></tbody></table></div>
+        </article>
+        <article class="panel student-manager">
+          <div class="panel-heading"><div><h2>Student directory</h2><p>Sample class roster stored in this browser</p></div></div>
+          <div class="student-list" id="studentList"></div>
+          <form id="studentForm" class="inline-form"><input id="newStudentName" placeholder="New student full name" required><input id="newStudentClass" placeholder="Class / section" value="BSIT 2A" required><button class="primary-btn" type="submit">Add student</button></form>
+        </article>
+      </section>
+
+      <section class="page" id="view-analytics">
+        <div class="page-heading"><div><div class="eyebrow">INSIGHTS & REPORTS</div><h1>Attendance analytics</h1><p class="muted">Explore attendance patterns across your class.</p></div><span class="chart-tag">LIVE FROM LOCAL RECORDS</span></div>
+        <div class="content-grid analytics-grid">
+          <article class="panel chart-panel"><div class="panel-heading"><div><h2>Attendance by student</h2><p>Present records per student</p></div></div><div class="chart-wrap"><canvas id="studentChart"></canvas></div></article>
+          <article class="panel chart-panel"><div class="panel-heading"><div><h2>Weather conditions</h2><p>Forecast temperature and rainfall · Davao City</p></div><span class="chart-tag">OPEN-METEO</span></div><div class="chart-wrap"><canvas id="weatherChart"></canvas></div></article>
+        </div>
+        <article class="panel findings-panel"><div class="panel-heading"><div><h2>Data insights</h2><p>Automatically summarized from the current dataset</p></div></div><div id="insights" class="insight-list"></div></article>
+      </section>
+
+      <section class="page" id="view-calendar">
+        <div class="page-heading"><div><div class="eyebrow">SCHOOL SCHEDULE</div><h1>Calendar & holidays</h1><p class="muted">Philippine public holidays and attendance planning.</p></div><span class="chart-tag">NAGER.DATE API</span></div>
+        <article class="panel">
+          <div class="panel-heading"><div><h2>Philippine public holidays</h2><p>Official API calendar data for the selected year</p></div><select id="holidayYear" class="year-select"><option>2026</option><option>2027</option></select></div>
+          <div id="holidayList" class="holiday-list"><div class="loading">Loading public holidays…</div></div>
+        </article>
+        <article class="panel api-panel"><div class="panel-heading"><div><h2>Connected public APIs</h2><p>External data sources used by this dashboard</p></div></div><div class="api-row"><div class="api-symbol weather-symbol">☀</div><div><strong>Open-Meteo Forecast API</strong><p>Daily mean temperature and precipitation for Davao City.</p><a href="https://open-meteo.com/en/docs" target="_blank" rel="noreferrer">API documentation ↗</a></div><span class="api-state" id="weatherApiState">Connecting</span></div><div class="api-row"><div class="api-symbol holiday-symbol">▣</div><div><strong>Nager.Date Public Holidays API</strong><p>Public holiday dates for the Philippines (PH).</p><a href="https://github.com/nager/Nager.Date/blob/main/doc/examples/rest-api.md" target="_blank" rel="noreferrer">API documentation ↗</a></div><span class="api-state" id="holidayApiState">Connecting</span></div></article>
+      </section>
+
+      <footer class="footer"><span>© 2026 Attendly · Attendance System</span><span>Built with HTML, CSS & JavaScript</span></footer>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="recordModal" hidden>
+    <form class="modal" id="recordForm">
+      <div class="modal-head"><div><div class="eyebrow">ATTENDANCE ENTRY</div><h2 id="modalTitle">Record attendance</h2></div><button type="button" class="close-btn" id="closeModal" aria-label="Close">×</button></div>
+      <input type="hidden" id="recordId">
+      <label>Student<select id="recordStudent" required></select></label>
+      <div class="form-two"><label>Date<input id="recordDate" type="date" required></label><label>Class / section<input id="recordClass" required></label></div>
+      <label>Attendance status<select id="recordStatus"><option>Present</option><option>Absent</option><option>Late</option></select></label>
+      <label>Note (optional)<textarea id="recordNote" rows="3" placeholder="Add a short note…"></textarea></label>
+      <div class="modal-actions"><button type="button" class="outline-btn" id="cancelModal">Cancel</button><button type="submit" class="primary-btn">Save record</button></div>
+    </form>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
