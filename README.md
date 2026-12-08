@@ -78,3 +78,6 @@ No build step or backend is needed for this static demo.
 5. Open Calendar & holidays and show the Nager.Date holiday list.
 6. Switch to Student view and show the personal attendance summary.
 7. Finish by explaining the two APIs and the local-storage prototype limitation.
+
+   ## live netlify link
+   https://attendancessystem.netlify.app
